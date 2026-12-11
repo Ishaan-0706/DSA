@@ -1,54 +1,40 @@
 class Solution {
 public:
-    bool bfs(int src, int dest, vector<vector<int>>& adj, int n) {
-
-        vector<bool> visited(n + 1, false);
-        vector<int> parent(n + 1, -1);
-
-        queue<int> q;
-
-        q.push(src);
-        visited[src] = true;
-
-        while (!q.empty()) {
-
-            int node = q.front();
-            q.pop();
-
-            if (node == dest)
-                return true;
-
-            for (int neighbour : adj[node]) {
-
-                if (!visited[neighbour]) {
-
-                    visited[neighbour] = true;
-                    parent[neighbour] = node;
-
-                    q.push(neighbour);
-                }
-            }
-        }
-
-        return false;
+    int find(int u, vector<int>& parent) {
+        if (parent[u] == u)
+            return u;
+        return parent[u] = find(parent[u], parent);
     }
 
     vector<int> findRedundantConnection(vector<vector<int>>& edges) {
 
         int n = edges.size();
 
-        vector<vector<int>> adj(n + 1);
+        
+        vector<int> parent(n + 1, -1), size(n + 1, 1);
+
+        for (int i = 1; i <= n ;i++) {
+            parent[i] = i;
+        }
 
         for (auto& edge : edges) {
 
             int u = edge[0];
             int v = edge[1];
-            if (bfs(u, v, adj, n)) {
+            if (find(u, parent) == find(v, parent)) {
                 return edge;
             }
+            int pu = find(u, parent);
+            int pv = find(v, parent);
+            if (size[pu] > size[pv]) {
+                size[pu] += size[pv];
+                parent[pv] = pu;
+            }
 
-            adj[u].push_back(v);
-            adj[v].push_back(u);
+            if (size[pv] >= size[pu]) {
+                parent[pu] = pv;
+                size[pv] += size[pu];
+            }
         }
 
         return {};
